@@ -4,13 +4,16 @@ import domain.Entity;
 import domain.Exceptions.RepositoryException;
 import domain.User;
 import domain.Validation.Validator;
+import util.paging.PagingRepository;
+import util.paging.Page;
+import util.paging.Pageable;
 
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-public class UserDbRepository implements Repository<Long, User> {
+public class UserDbRepository implements PagingRepository<Long, User> {
     private final Validator<User> validator;
     private final String url;
     private final String username;
@@ -198,5 +201,43 @@ public class UserDbRepository implements Repository<Long, User> {
         } catch (SQLException e) {
             throw new RepositoryException("Database error while updating user: " + e.getMessage());
         }
+    }
+
+    /**
+     * Retrieves a specific page of users from the database.
+     *
+     * @param pageable pagination parameters (page number and page size)
+     * @return a {@link Page} containing the users on the requested page and the total user count
+     * @throws RepositoryException if a database access error occurs
+     */
+    @Override
+    public Page<User> findAllOnPage(Pageable pageable) {
+        List<User> users = new ArrayList<>();
+        String countSql = "SELECT count(*) AS total FROM users"; //nr total de randuri din tabela
+        String pageSql = "SELECT id, first_name, last_name, email, password FROM users ORDER BY id LIMIT ? OFFSET ?";  //ia doar cat trebuie
+
+        try (Connection connection = DriverManager.getConnection(url, username, password)) {
+            int totalCount = 0;
+            try (PreparedStatement countPs = connection.prepareStatement(countSql);
+                 ResultSet countRs = countPs.executeQuery()) {
+                if (countRs.next()) {
+                    totalCount = countRs.getInt("total");
+                }
+            }
+
+            try (PreparedStatement pagePs = connection.prepareStatement(pageSql)) {
+                pagePs.setInt(1, pageable.getPageSize());
+                pagePs.setInt(2, pageable.getPageNumber() * pageable.getPageSize());
+
+                //se trimite interogarea efectiva la bd si primeste inapoi tabelul rezultat
+                try (ResultSet rs = pagePs.executeQuery()) {
+                    while (rs.next()) {
+                        users.add(extractUser(rs));
+                    }
+                }
+            }
+            return new Page<>(users, totalCount);
+        } catch (SQLException e) {
+            throw new RepositoryException("Database error while paging users: " + e.getMessage());        }
     }
 }

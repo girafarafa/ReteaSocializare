@@ -90,6 +90,25 @@ public class RepositoryFactory {
     }
 
     /**
+     * Reads the page size configured in {@code config.properties}.
+     *
+     * @return the configured page size (defaults to 5 if not specified)
+     * @throws IllegalArgumentException if {@code page.size} is not a valid positive integer
+     */
+    public int getPageSize() {
+        String pageSizeStr = properties.getProperty("page.size", "5");
+        try {
+            int size = Integer.parseInt(pageSizeStr.trim());
+            if (size <= 0) {
+                throw new IllegalArgumentException("page.size must be a positive integer!");
+            }
+            return size;
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Invalid page.size in config.properties: " + pageSizeStr);
+        }
+    }
+
+    /**
      * @param validator the validator instance for {@link User} entities
      * @return a concrete implementation of {@link Repository} for users
      * @throws IllegalArgumentException if the configured repository type is unknown

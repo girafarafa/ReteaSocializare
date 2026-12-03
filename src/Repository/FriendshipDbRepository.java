@@ -4,6 +4,9 @@ import domain.Exceptions.RepositoryException;
 import domain.Friendship;
 import domain.User;
 import domain.Validation.Validator;
+import util.paging.PagingRepository;
+import util.paging.Page;
+import util.paging.Pageable;
 
 import java.sql.*;
 import java.time.LocalDateTime;
@@ -234,4 +237,71 @@ public class FriendshipDbRepository implements Repository<Long, Friendship> {
             throw new RepositoryException("Database error while updating friendship: " + e.getMessage());
         }
     }
+
+    /**
+     * Retrieves a paginated list of friends for a given user using a single SQL JOIN query.
+     *
+     * @param userId   the ID of the user whose friends are queried
+     * @param pageable pagination parameters (page number and page size)
+     * @return a {@link Page} containing the user's friends on the requested page and the total friend count
+     * @throws RepositoryException if a database access error occurs
+     */
+    public Page<User> findFriendsOnPage(Long userId, Pageable pageable) {
+        if (userId == null) {
+            throw new IllegalArgumentException("User ID cannot be null!");
+        }
+
+        List<User> friends = new ArrayList<>();
+        //nr total de prieteni ai acelui utilizator
+        String countSql = "SELECT count(*) AS total FROM friendships WHERE id1 = ? OR id2 = ?";
+        //aduce pagina curenta de prieteni
+        String pageSql = """
+            SELECT u.id, u.first_name, u.last_name, u.email, u.password
+            FROM friendships f
+            JOIN users u ON u.id = (CASE WHEN f.id1 = ? THEN f.id2 ELSE f.id1 END)
+            WHERE f.id1 = ? OR f.id2 = ?
+            ORDER BY u.id
+            LIMIT ? OFFSET ?
+            """;
+
+        try (Connection connection = DriverManager.getConnection(url, username, password)) {
+            //imi afla nr. total de prieteni
+            int totalCount = 0;
+            try (PreparedStatement countPs = connection.prepareStatement(countSql)) {
+                countPs.setLong(1, userId);
+                countPs.setLong(2, userId);
+                try (ResultSet countRs = countPs.executeQuery()) {
+                    if (countRs.next()) {
+                        totalCount = countRs.getInt("total");
+                    }
+                }
+            }
+
+            try (PreparedStatement pagePs = connection.prepareStatement(pageSql)) {
+                pagePs.setLong(1, userId);
+                pagePs.setLong(2, userId);
+                pagePs.setLong(3, userId);
+                pagePs.setInt(4, pageable.getPageSize());
+                pagePs.setInt(5, pageable.getPageNumber() * pageable.getPageSize());
+
+                try (ResultSet rs = pagePs.executeQuery()) {
+                    while (rs.next()) {
+                        Long id = rs.getLong("id");
+                        String firstName = rs.getString("first_name");
+                        String lastName = rs.getString("last_name");
+                        String email = rs.getString("email");
+                        String pass = rs.getString("password");
+
+                        User friend = new User(firstName, lastName, email, pass);
+                        friend.setID(id);
+                        friends.add(friend);
+                    }
+                }
+            }
+            return new Page<>(friends, totalCount);
+        } catch (SQLException e) {
+            throw new RepositoryException("Database error while paging users: " + e.getMessage());
+        }
+    }
+
 }

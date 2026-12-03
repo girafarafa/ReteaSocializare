@@ -3,6 +3,9 @@ import domain.Friendship;
 import domain.User;
 import domain.Exceptions.ServiceException;
 import Repository.Repository;
+import util.paging.Page;
+import util.paging.Pageable;
+import util.paging.PagingRepository;
 
 
 import java.util.ArrayList;
@@ -20,19 +23,11 @@ public class UserService {
         this.friendshipRepository = friendshipRepository;
     }
 
-    /*private Long getNextID(){
-        return StreamSupport.stream(userRepository.findAll().spliterator(), false)
-                .map(User::getID)
-                .max(Long::compareTo)
-                .orElse(0L) + 1;
-    }*/
-
     public User addUser(String firstName, String lastName, String email, String password) {
         User user = new User(firstName, lastName, email, password);
         userRepository.save(user);
         return user;
     }
-
 
     public User deleteUser(long id){
         User deletedUser = Optional.ofNullable(userRepository.delete(id))
@@ -53,5 +48,25 @@ public class UserService {
 
     public Optional<User> findUser(Long id) {
         return userRepository.find(id);
+    }
+
+    /**
+     * Retrieves a paginated list of users.
+     *
+     * @param pageable pagination parameters containing page number and page size
+     * @return a {@link Page} of {@link User} entities
+     * @throws IllegalArgumentException if {@code pageable} is {@code null}
+     * @throws ServiceException         if the configured repository does not support pagination
+     */
+    public Page<User> getUsersOnPage(Pageable pageable) {
+        if (pageable == null) {
+            throw new IllegalArgumentException("Pageable cannot be null!");
+        }
+        //verifica la rulare daca implementeaza PagingRepository
+        //merge doar pentru bd
+        if (userRepository instanceof PagingRepository<Long, User> pagingRepo) {
+            return pagingRepo.findAllOnPage(pageable);
+        }
+        throw new ServiceException("Pagination is only supported when repository.type=DATABASE!");
     }
 }

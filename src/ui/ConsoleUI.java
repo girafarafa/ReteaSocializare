@@ -8,6 +8,8 @@ import domain.Exceptions.ServiceException;
 import domain.Friendship;
 import domain.User;
 import domain.Validation.ValidationException;
+import util.paging.Page;
+import util.paging.Pageable;
 
 import java.util.List;
 import java.util.Scanner;
@@ -17,11 +19,13 @@ public class ConsoleUI {
     private final FriendshipService friendshipService;
     private final Scanner scanner = new Scanner(System.in);
     private final ComunityService comunityService;
+    private final int pageSize;
 
-    public ConsoleUI(UserService userService, FriendshipService friendshipService, ComunityService comunityService) {
+    public ConsoleUI(UserService userService, FriendshipService friendshipService, ComunityService comunityService, int pageSize) {
         this.userService = userService;
         this.friendshipService = friendshipService;
         this.comunityService = comunityService;
+        this.pageSize = pageSize;
     }
 
     public void start() {
@@ -61,6 +65,53 @@ public class ConsoleUI {
         }
     }
 
+    //parametru care stie sa aduca o pagina din bd atunci cand primeste un obiect pageable
+    private void navigatePages(String title, java.util.function.Function<Pageable, Page<User>> pageFetcher) {
+        int currentPage = 0;
+
+        while (true) {
+            //functia primita ca parametru cu pagina curenta si marimea paginii
+            Page<User> page = pageFetcher.apply(new Pageable(currentPage, pageSize));
+            int totalElements = page.getTotalNumberOfElements();
+            int totalPages = (int) Math.ceil((double) totalElements / pageSize);
+            int displayTotalPages = Math.max(1, totalPages);
+
+            System.out.println("\n " + title + " Pagina " + (currentPage + 1) + " din " + displayTotalPages + "");
+
+            Iterable<User> elements = page.getElementsOnPage();
+            if (!elements.iterator().hasNext()) {
+                System.out.println("No entries on this page.");
+            } else {
+                elements.forEach(System.out::println);
+            }
+
+            System.out.println("\n[N] Next page | [P] Previous page | [0] Back to menu");
+            System.out.print("Choice: ");
+            String choice = scanner.nextLine().trim().toUpperCase();
+
+            switch (choice) {
+                case "N" -> {
+                    if (currentPage + 1 < totalPages) {
+                        currentPage++;
+                    } else {
+                        System.out.println("You are already on the last page!");
+                    }
+                }
+                case "P" -> {
+                    if (currentPage > 0) {
+                        currentPage--;
+                    } else {
+                        System.out.println("You are already on the first page!");
+                    }
+                }
+                case "0" -> {
+                    return;
+                }
+                default -> System.out.println("Invalid option!");
+            }
+        }
+    }
+
     private void addUser() {
         System.out.print("First Name: ");
         String firstName = scanner.nextLine();
@@ -85,16 +136,10 @@ public class ConsoleUI {
     }
 
     private void displayAllUsers() {
-        System.out.println("\n--- LIST OF USERS ---");
         try {
-            Iterable<User> users = userService.getAllUsers();
-            if (!users.iterator().hasNext()) {
-                System.out.println("No users found.");
-                return;
-            }
-            users.forEach(System.out::println);
-        } catch (RepositoryException ex) {
-            System.out.println("Repository error: " + ex.getMessage());
+            navigatePages("LIST OF USERS", userService::getUsersOnPage);
+        } catch (RepositoryException | ServiceException | IllegalArgumentException ex) {
+            System.out.println("Error: " + ex.getMessage());
         }
     }
 
@@ -203,13 +248,7 @@ public class ConsoleUI {
         System.out.print("Enter User ID: ");
         try {
             Long id = Long.parseLong(scanner.nextLine());
-            List<User> friends = friendshipService.getFriendsOfUser(id);
-            if (friends.isEmpty()) {
-                System.out.println("This user has no friends.");
-            } else {
-                System.out.println("--- FRIENDS ---");
-                friends.forEach(System.out::println);
-            }
+            navigatePages("FRIENDS OF USER " + id, pageable -> friendshipService.getFriendsOnPage(id, pageable));
         } catch (NumberFormatException e) {
             System.out.println("UI error: ID must be a valid number!");
         } catch (ServiceException | RepositoryException | IllegalArgumentException ex) {

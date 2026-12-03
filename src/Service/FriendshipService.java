@@ -4,6 +4,9 @@ import Repository.Repository;
 import domain.Exceptions.ServiceException;
 import domain.Friendship;
 import domain.User;
+import Repository.FriendshipDbRepository;
+import util.paging.Page;
+import util.paging.Pageable;
 
 import java.time.LocalDateTime;
 import java.util.*;
@@ -66,6 +69,31 @@ public class FriendshipService {
 
     public Iterable<Friendship> getAllFriendships() {
         return friendshipRepository.findAll();
+    }
+
+    /**
+     * Retrieves a paginated list of friends for a specific user.
+     *
+     * @param userId   the ID of the user whose friends are queried
+     * @param pageable pagination parameters containing page number and page size
+     * @return a {@link Page} of {@link User} entities representing the user's friends
+     * @throws IllegalArgumentException if {@code userId} or {@code pageable} is {@code null}
+     * @throws ServiceException         if the user does not exist or if pagination is not supported
+     */
+    public Page<User> getFriendsOnPage(Long userId, Pageable pageable) {
+        if (userId == null) {
+            throw new IllegalArgumentException("User ID cannot be null!");
+        }
+        if (pageable == null) {
+            throw new IllegalArgumentException("Pageable cannot be null!");
+        }
+        userRepository.find(userId)
+                .orElseThrow(() -> new ServiceException("User with ID " + userId + " not found"));
+
+        if (friendshipRepository instanceof FriendshipDbRepository dbRepo) {
+            return dbRepo.findFriendsOnPage(userId, pageable);
+        }
+        throw new ServiceException("Friend pagination is only supported when repository.type=DATABASE!");
     }
 
 }
