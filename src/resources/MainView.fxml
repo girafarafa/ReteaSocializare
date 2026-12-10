@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+            fx:controller="ui.controller.MainController"
+            stylesheets="@style.css"
+            prefWidth="1050" prefHeight="580">
+    <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
+
+    <top>
+        <HBox spacing="10" alignment="CENTER_LEFT">
+            <padding><Insets bottom="16"/></padding>
+            <Label text="Social Network Management" styleClass="title"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button text="+ Add User" styleClass="primary" onAction="#onAddUser"/>
+            <Button fx:id="updateButton" text="Edit" onAction="#onUpdateUser"/>
+            <Button fx:id="deleteButton" text="Delete" styleClass="danger" onAction="#onDeleteUser"/>
+        </HBox>
+    </top>
+
+    <center>
+        <HBox spacing="16">
+            <!-- Left: Paginated Users Table -->
+            <VBox spacing="8" HBox.hgrow="ALWAYS">
+                <Label text="Users" styleClass="subtitle"/>
+                <TableView fx:id="userTable" VBox.vgrow="ALWAYS">
+                    <placeholder><Label text="No users yet"/></placeholder>
+                    <columns>
+                        <TableColumn sortable="false" fx:id="idColumn" text="ID" prefWidth="50"/>
+                        <TableColumn sortable="false" fx:id="firstNameColumn" text="FIRST NAME" prefWidth="130"/>
+                        <TableColumn sortable="false" fx:id="lastNameColumn" text="LAST NAME" prefWidth="130"/>
+                        <TableColumn sortable="false" fx:id="emailColumn" text="EMAIL" prefWidth="190"/>
+                    </columns>
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                    </columnResizePolicy>
+                </TableView>
+            </VBox>
+
+            <!-- Right: Selected User's Friends & Friend Requests -->
+            <VBox spacing="14" prefWidth="430">
+                <!-- Friends section -->
+                <VBox spacing="6" VBox.vgrow="ALWAYS">
+                    <HBox spacing="8" alignment="CENTER_LEFT">
+                        <Label fx:id="friendsTitleLabel" text="Friends (select a user)" styleClass="subtitle"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button fx:id="removeFriendButton" text="Remove Friend" styleClass="danger" onAction="#onRemoveFriend"/>
+                    </HBox>
+                    <TableView fx:id="friendsTable" VBox.vgrow="ALWAYS">
+                        <placeholder><Label text="No friends to display"/></placeholder>
+                        <columns>
+                            <TableColumn sortable="false" fx:id="friendFirstNameColumn" text="FIRST NAME" prefWidth="120"/>
+                            <TableColumn sortable="false" fx:id="friendLastNameColumn" text="LAST NAME" prefWidth="120"/>
+                            <TableColumn sortable="false" fx:id="friendEmailColumn" text="EMAIL" prefWidth="160"/>
+                        </columns>
+                        <columnResizePolicy>
+                            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                        </columnResizePolicy>
+                    </TableView>
+                </VBox>
+
+                <!-- Friend Requests section -->
+                <VBox spacing="6" VBox.vgrow="ALWAYS">
+                    <HBox spacing="8" alignment="CENTER_LEFT">
+                        <Label text="Friend Requests" styleClass="subtitle"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <ComboBox fx:id="targetUserComboBox" promptText="Select user..." prefWidth="150"/>
+                        <Button fx:id="sendRequestButton" text="Send Request" styleClass="primary" onAction="#onSendRequest"/>
+                    </HBox>
+                    <TableView fx:id="requestsTable" VBox.vgrow="ALWAYS">
+                        <placeholder><Label text="No friend requests"/></placeholder>
+                        <columns>
+                            <TableColumn sortable="false" fx:id="reqFromColumn" text="FROM" prefWidth="140"/>
+                            <TableColumn sortable="false" fx:id="reqStatusColumn" text="STATUS" prefWidth="95"/>
+                            <TableColumn sortable="false" fx:id="reqDateColumn" text="DATE" prefWidth="135"/>
+                        </columns>
+                        <columnResizePolicy>
+                            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                        </columnResizePolicy>
+                    </TableView>
+                    <HBox spacing="8" alignment="CENTER_RIGHT">
+                        <Button fx:id="approveRequestButton" text="Approve" styleClass="primary" onAction="#onApproveRequest"/>
+                        <Button fx:id="rejectRequestButton" text="Reject" styleClass="danger" onAction="#onRejectRequest"/>
+                    </HBox>
+                </VBox>
+            </VBox>
+        </HBox>
+    </center>
+
+    <bottom>
+        <HBox spacing="10" alignment="CENTER_LEFT">
+            <padding><Insets top="16"/></padding>
+            <Button fx:id="previousButton" text="‹ Previous" onAction="#onPrevious"/>
+            <Label fx:id="pageLabel" styleClass="muted"/>
+            <Button fx:id="nextButton" text="Next ›" onAction="#onNext"/>
+        </HBox>
+    </bottom>
+</BorderPane>
