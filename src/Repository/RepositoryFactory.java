@@ -1,4 +1,5 @@
 package Repository;
+import domain.FriendRequest;
 import domain.Friendship;
 import domain.User;
 import domain.Validation.Validator;
@@ -133,5 +134,14 @@ public class RepositoryFactory {
             throw new IllegalArgumentException("Unknown repository type: " + repositoryType);
         }
         return creator.apply(validator);
+    }
+
+    public Repository<Long, FriendRequest> createFriendRequestRepository(Validator<FriendRequest> validator) {
+        return new FriendRequestDbRepository(
+                validator,
+                properties.getProperty("db.url"),
+                properties.getProperty("db.user"),
+                properties.getProperty("db.password")
+        );
     }
 }
