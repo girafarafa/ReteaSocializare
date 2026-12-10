@@ -6,6 +6,9 @@ import Repository.Repository;
 import util.paging.Page;
 import util.paging.Pageable;
 import util.paging.PagingRepository;
+import utils.observer.EntityChangeEvent;
+import utils.observer.Observable;
+import utils.observer.Observer;
 
 
 import java.util.ArrayList;
@@ -14,9 +17,9 @@ import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
-public class UserService {
-    private final Repository<Long, User> userRepository;
+public class UserService implements Observable<EntityChangeEvent> {    private final Repository<Long, User> userRepository;
     private final Repository<Long, Friendship> friendshipRepository;
+    private final List<Observer<EntityChangeEvent>> observers = new ArrayList<>();
 
     public UserService(Repository<Long, User> userRepository, Repository<Long, Friendship> friendshipRepository) {
         this.userRepository = userRepository;
@@ -26,10 +29,11 @@ public class UserService {
     public User addUser(String firstName, String lastName, String email, String password) {
         User user = new User(firstName, lastName, email, password);
         userRepository.save(user);
+        notifyObservers(new EntityChangeEvent(EntityChangeEvent.Type.USER));
         return user;
     }
 
-    public User deleteUser(long id){
+    public User deleteUser(long id) {
         User deletedUser = Optional.ofNullable(userRepository.delete(id))
                 .orElseThrow(() -> new ServiceException("User with ID " + id + " not found"));
 
@@ -39,6 +43,7 @@ public class UserService {
                 .collect(Collectors.toList())
                 .forEach(friendshipRepository::delete);
 
+        notifyObservers(new EntityChangeEvent(EntityChangeEvent.Type.USER));
         return deletedUser;
     }
 
@@ -68,5 +73,30 @@ public class UserService {
             return pagingRepo.findAllOnPage(pageable);
         }
         throw new ServiceException("Pagination is only supported when repository.type=DATABASE!");
+    }
+
+    public User updateUser(Long id, String firstName, String lastName, String email, String password) {
+        userRepository.find(id)
+                .orElseThrow(() -> new ServiceException("User with ID " + id + " not found!"));
+        User updatedUser = new User(firstName, lastName, email, password);
+        updatedUser.setID(id);
+        userRepository.update(updatedUser);
+        notifyObservers(new EntityChangeEvent(EntityChangeEvent.Type.USER));
+        return updatedUser;
+    }
+
+    @Override
+    public void addObserver(Observer<EntityChangeEvent> e) {
+        observers.add(e);
+    }
+
+    @Override
+    public void removeObserver(Observer<EntityChangeEvent> e) {
+        observers.remove(e);
+    }
+
+    @Override
+    public void notifyObservers(EntityChangeEvent t) {
+        observers.forEach(o -> o.update(t));
     }
 }

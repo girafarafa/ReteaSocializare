@@ -7,6 +7,9 @@ import domain.User;
 import Repository.FriendshipDbRepository;
 import util.paging.Page;
 import util.paging.Pageable;
+import utils.observer.EntityChangeEvent;
+import utils.observer.Observable;
+import utils.observer.Observer;
 
 import java.time.LocalDateTime;
 import java.util.*;
@@ -15,9 +18,10 @@ import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
-public class FriendshipService {
+public class FriendshipService implements Observable<EntityChangeEvent> {
     private final Repository<Long, User> userRepository;
     private final Repository<Long, Friendship> friendshipRepository;
+    private final List<Observer<EntityChangeEvent>> observers = new ArrayList<>();
 
     public FriendshipService(Repository<Long, User> userRepository, Repository<Long, Friendship> friendshipRepository) {
         this.userRepository = userRepository;
@@ -41,6 +45,7 @@ public class FriendshipService {
             throw new ServiceException("Friendship already exists");
         }
         friendshipRepository.save(newfriendship);
+        notifyObservers(new EntityChangeEvent(EntityChangeEvent.Type.FRIENDSHIP));
         return newfriendship;
     }
 
@@ -53,6 +58,7 @@ public class FriendshipService {
                 .orElseThrow(() -> new ServiceException("Friendship between users " + idUser1 + " and " + idUser2 + " not found"));
 
         friendshipRepository.delete(friendshipID);
+        notifyObservers(new EntityChangeEvent(EntityChangeEvent.Type.FRIENDSHIP));
     }
 
     public List<User> getFriendsOfUser(Long userId) {
@@ -96,4 +102,18 @@ public class FriendshipService {
         throw new ServiceException("Friend pagination is only supported when repository.type=DATABASE!");
     }
 
+    @Override
+    public void addObserver(Observer<EntityChangeEvent> e) {
+        observers.add(e);
+    }
+
+    @Override
+    public void removeObserver(Observer<EntityChangeEvent> e) {
+        observers.remove(e);
+    }
+
+    @Override
+    public void notifyObservers(EntityChangeEvent t) {
+        observers.forEach(o -> o.update(t));
+    }
 }
