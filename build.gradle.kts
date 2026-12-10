@@ -1,6 +1,7 @@
 plugins {
     id("java")
     id("application")
+    id("org.openjfx.javafxplugin") version "0.1.0"
 }
 
 group = "org.example"
@@ -11,7 +12,16 @@ repositories {
 }
 
 dependencies {
-    implementation("org.postgresql:postgresql:42.7.7")
+    implementation("org.postgresql:postgresql:42.7.10")
+}
+
+java {
+    modularity.inferModulePath.set(true)
+}
+
+javafx {
+    version = "21"
+    modules = listOf("javafx.controls", "javafx.fxml")
 }
 
 sourceSets {
@@ -20,16 +30,12 @@ sourceSets {
             setSrcDirs(listOf("src"))
         }
         resources {
-            setSrcDirs(listOf("src/main/resources", "."))
-            include("config.properties")
+            setSrcDirs(listOf("src/resources"))
         }
     }
 }
 
 application {
-    mainClass.set("Main")
-}
-
-tasks.named<JavaExec>("run") {
-    standardInput = System.`in`
+    mainModule.set("Retea_Socializare")
+    mainClass.set("app.StartApplication")
 }
