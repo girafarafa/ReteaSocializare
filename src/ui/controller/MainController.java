@@ -2,6 +2,7 @@ package ui.controller;
 
 import Service.FriendRequestService;
 import Service.FriendshipService;
+import Service.ReportService;
 import Service.UserService;
 import domain.Exceptions.RepositoryException;
 import domain.Exceptions.ServiceException;
@@ -17,6 +18,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
@@ -35,6 +37,7 @@ public class MainController implements Observer<EntityChangeEvent> {
     private UserService userService;
     private FriendshipService friendshipService;
     private FriendRequestService friendRequestService;
+    private ReportService reportService;
     private int pageSize = 5;
     private int currentPage = 0;
 
@@ -55,6 +58,8 @@ public class MainController implements Observer<EntityChangeEvent> {
     @FXML
     private TableColumn<User, String> emailColumn;
 
+    @FXML
+    private Button reportsButton;
     @FXML
     private Button updateButton;
     @FXML
@@ -110,13 +115,14 @@ public class MainController implements Observer<EntityChangeEvent> {
     public void setServices(UserService userService,
                             FriendshipService friendshipService,
                             FriendRequestService friendRequestService,
+                            ReportService reportService,
                             int pageSize) {
         this.userService = userService;
         this.friendshipService = friendshipService;
         this.friendRequestService = friendRequestService;
+        this.reportService = reportService;
         this.pageSize = pageSize;
 
-        //aici fac sa comunice server cu observer
         this.userService.addObserver(this);
         this.friendshipService.addObserver(this);
         this.friendRequestService.addObserver(this);
@@ -207,6 +213,9 @@ public class MainController implements Observer<EntityChangeEvent> {
         updateButton.setDisable(!hasUser);
         deleteButton.setDisable(!hasUser);
         sendRequestButton.setDisable(!hasUser);
+        if (reportsButton != null) {
+            reportsButton.setDisable(!hasUser);
+        }
     }
 
     /**
@@ -283,6 +292,37 @@ public class MainController implements Observer<EntityChangeEvent> {
             requestsModel.setAll(friendRequestService.getReceivedRequests(selectedUser.getID()));
         } catch (RepositoryException | ServiceException | IllegalArgumentException e) {
             MessageAlert.showErrorMessage(getStage(), e.getMessage());
+        }
+    }
+
+    /**
+     * Opens the modal Reports window ({@code ReportsView.fxml}) for the currently selected user.
+     */
+    @FXML
+    private void onOpenReports() {
+        User selected = userTable.getSelectionModel().getSelectedItem();
+        if (selected == null) {
+            MessageAlert.showWarningMessage(getStage(), "No selection", "Please select a user first.");
+            return;
+        }
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/ReportsView.fxml"));
+            BorderPane root = loader.load();
+
+            Stage dialogStage = new Stage();
+            dialogStage.setTitle("Reports - " + selected.getFirstName() + " " + selected.getLastName());
+            dialogStage.initModality(Modality.WINDOW_MODAL);
+            dialogStage.initOwner(getStage());
+            Scene scene = new Scene(root, 780, 520);
+            scene.getStylesheets().add(getClass().getResource("/reports.css").toExternalForm());
+            dialogStage.setScene(scene);
+
+            ReportsController controller = loader.getController();
+            controller.setService(reportService, selected, dialogStage);
+
+            dialogStage.showAndWait();
+        } catch (IOException e) {
+            MessageAlert.showErrorMessage(getStage(), "Could not open reports window: " + e.getMessage());
         }
     }
 

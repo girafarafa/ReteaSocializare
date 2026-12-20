@@ -4,6 +4,7 @@ import Repository.Repository;
 import Repository.RepositoryFactory;
 import Service.FriendRequestService;
 import Service.FriendshipService;
+import Service.ReportService;
 import Service.UserService;
 import domain.FriendRequest;
 import domain.Friendship;
@@ -19,7 +20,7 @@ import javafx.stage.Stage;
 import ui.controller.MainController;
 
 /**
- * app.Main JavaFX application entry point initializing repositories, services, and the primary GUI window.
+ * Main JavaFX application entry point initializing repositories, services, and the primary GUI window.
  */
 public class StartApplication extends Application {
     @Override
@@ -32,12 +33,13 @@ public class StartApplication extends Application {
         UserService userService = new UserService(userRepo, friendshipRepo);
         FriendshipService friendshipService = new FriendshipService(userRepo, friendshipRepo);
         FriendRequestService friendRequestService = new FriendRequestService(userRepo, friendRequestRepo, friendshipService);
+        ReportService reportService = new ReportService(userRepo, friendshipRepo, friendRequestRepo);
 
         FXMLLoader loader = new FXMLLoader(getClass().getResource("/MainView.fxml"));
         BorderPane root = loader.load();
 
         MainController controller = loader.getController();
-        controller.setServices(userService, friendshipService, friendRequestService, factory.getPageSize());
+        controller.setServices(userService, friendshipService, friendRequestService, reportService, factory.getPageSize());
 
         primaryStage.setTitle("Social Network");
         primaryStage.setScene(new Scene(root));
