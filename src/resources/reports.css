@@ -1,0 +1,185 @@
+/* Lagoona Blue Reports Theme */
+.root {
+    -accent: #00b4d8;
+    -accent-hover: #48cae4;
+    -gold: #ffd166;
+    -gold-hover: #ffe194;
+    -coral: #ff4d8d;
+    -bg: #071921;
+    -surface: #0e2a36;
+    -surface-alt: #0b222c;
+    -border: #1b495c;
+    -text: #eaf8fb;
+    -muted: #8ecae6;
+
+    -fx-background-color: -bg;
+    -fx-font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+    -fx-font-size: 13px;
+    -fx-text-fill: -text;
+}
+
+.label { -fx-text-fill: -text; }
+
+.reports-header {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -gold;
+}
+
+/* Buttons */
+.button {
+    -fx-background-color: -accent;
+    -fx-text-fill: #04151c;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
+    -fx-border-color: -accent-hover;
+    -fx-border-radius: 8;
+    -fx-padding: 6 14;
+    -fx-cursor: hand;
+}
+.button:hover {
+    -fx-background-color: -accent-hover;
+    -fx-border-color: -gold;
+}
+
+/* TabPane */
+.tab-pane .tab-header-area .tab-header-background {
+    -fx-background-color: -surface-alt;
+}
+.tab-pane .tab {
+    -fx-background-color: -surface;
+    -fx-background-radius: 8 8 0 0;
+    -fx-border-color: -border;
+    -fx-border-radius: 8 8 0 0;
+    -fx-padding: 6 14;
+}
+.tab-pane .tab .tab-label {
+    -fx-text-fill: -muted;
+    -fx-font-weight: bold;
+}
+.tab-pane .tab:selected {
+    -fx-background-color: -accent;
+    -fx-border-color: -gold;
+}
+.tab-pane .tab:selected .tab-label {
+    -fx-text-fill: #04151c;
+}
+.tab-pane .tab-content-area {
+    -fx-background-color: -bg;
+}
+
+/* DatePicker & Spinner */
+.date-picker, .spinner {
+    -fx-background-color: -surface;
+    -fx-border-color: -border;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+}
+.date-picker:focused, .spinner:focused {
+    -fx-border-color: -gold;
+}
+.date-picker .text-field, .spinner .text-field {
+    -fx-background-color: -surface;
+    -fx-text-fill: -text;
+}
+.date-picker .arrow-button, .spinner .increment-arrow-button, .spinner .decrement-arrow-button {
+    -fx-background-color: -surface-alt;
+}
+.date-picker .arrow-button .arrow, .spinner .increment-arrow, .spinner .decrement-arrow {
+    -fx-background-color: -gold;
+}
+.date-picker-popup {
+    -fx-background-color: -surface;
+    -fx-border-color: -accent;
+}
+.date-picker-popup .month-year-pane {
+    -fx-background-color: -surface-alt;
+}
+.date-picker-popup .month-year-pane .label {
+    -fx-text-fill: -gold;
+    -fx-font-weight: bold;
+}
+.date-picker-popup .day-cell {
+    -fx-background-color: -surface;
+    -fx-text-fill: -text;
+}
+.date-picker-popup .day-cell:hover {
+    -fx-background-color: -accent;
+    -fx-text-fill: #04151c;
+}
+.date-picker-popup .selected {
+    -fx-background-color: -gold;
+    -fx-text-fill: #071921;
+    -fx-font-weight: bold;
+}
+
+/* Tables */
+.table-view {
+    -fx-background-color: -surface;
+    -fx-background-radius: 10;
+    -fx-border-color: -border;
+    -fx-border-radius: 10;
+    -fx-table-cell-border-color: transparent;
+}
+.table-view .column-header-background {
+    -fx-background-color: -surface-alt;
+    -fx-background-radius: 10 10 0 0;
+}
+.table-view .column-header, .table-view .filler {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent -border transparent;
+    -fx-size: 36px;
+}
+.table-view .column-header .label {
+    -fx-text-fill: -gold;
+    -fx-font-weight: bold;
+    -fx-alignment: center-left;
+}
+.table-row-cell { -fx-background-color: -surface; -fx-cell-size: 34px; }
+.table-row-cell:odd { -fx-background-color: -surface-alt; }
+.table-row-cell:hover { -fx-background-color: #153e4f; }
+.table-row-cell:selected { -fx-background-color: #0096c7; }
+.table-cell { -fx-text-fill: -text; -fx-padding: 0 10; -fx-alignment: center-left; }
+.table-view .placeholder .label { -fx-text-fill: -muted; }
+
+/* Charts (PieChart & BarChart) */
+.chart {
+    -fx-background-color: -surface;
+    -fx-background-radius: 10;
+    -fx-border-color: -border;
+    -fx-border-radius: 10;
+    -fx-padding: 10;
+}
+.chart-title {
+    -fx-text-fill: -gold;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+.chart-legend {
+    -fx-background-color: -surface-alt;
+    -fx-background-radius: 6;
+}
+.chart-legend-item {
+    -fx-text-fill: -text;
+}
+.chart-pie-label {
+    -fx-fill: -text;
+    -fx-font-size: 11px;
+}
+.default-color0.chart-pie { -fx-pie-color: #ffd166; } /* PENDING - Lagoona Blonde Gold */
+.default-color1.chart-pie { -fx-pie-color: #00b4d8; } /* APPROVED - Ocean Turquoise */
+.default-color2.chart-pie { -fx-pie-color: #ff4d8d; } /* REJECTED - Hibiscus Coral Pink */
+
+.chart-plot-background {
+    -fx-background-color: -surface-alt;
+}
+.axis {
+    -fx-tick-label-fill: -text;
+}
+.axis-label {
+    -fx-text-fill: -gold;
+    -fx-font-weight: bold;
+}
+.default-color0.chart-bar {
+    -fx-bar-fill: #00b4d8;
+}
